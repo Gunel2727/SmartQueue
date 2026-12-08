@@ -10,10 +10,12 @@ namespace SmartQueue.Api.Services
     public class QueueService : IQueueService
     {
         private readonly AppDbContext _context;
+        private readonly ILogger<QueueService> _logger;
 
-        public QueueService(AppDbContext context)
+        public QueueService(AppDbContext context, ILogger<QueueService> logger)
         {
             _context = context;
+            _logger = logger;
         }
         public async Task<CustomerResponse> AddAsync(CreateCustomerRequest request)
         {
@@ -25,6 +27,7 @@ namespace SmartQueue.Api.Services
             };
             _context.Customers.Add(customer);
             await _context.SaveChangesAsync();
+            _logger.LogInformation("Customer {CustomerId} ({CustomerName}) added to queue.", customer.Id, customer.Name);
             return new CustomerResponse
             {
                 Id = customer.Id,
@@ -61,6 +64,7 @@ namespace SmartQueue.Api.Services
             nextCustomer.ServedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
+            _logger.LogInformation("Customer {CustomerId} ({CustomerName}) is now being served.", nextCustomer.Id, nextCustomer.Name);
             return new CustomerResponse
             {
                 Id = nextCustomer.Id,
@@ -119,6 +123,7 @@ namespace SmartQueue.Api.Services
                 throw new NotFoundException($"Customer with id {id} was not found.");
             _context.Customers.Remove(customer);
             await _context.SaveChangesAsync();
+            _logger.LogInformation("Customer {CustomerId} removed from queue.", id);
 
         }
     }

@@ -6,6 +6,7 @@ namespace SmartQueue.Api.DTOs
     {
         [Required]
         [StringLength(100, ErrorMessage = "Name cannot be longer than 100 characters.")]
+        [RegularExpression(@".*\S.*", ErrorMessage = "Name cannot be empty or whitespace.")]
         public string Name { get; set; } = string.Empty;
     }
 }
